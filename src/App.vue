@@ -1,17 +1,20 @@
-
-<template>
-  <f7-app v-bind="f7params">
-    <f7-view main url="/" class="safe-areas" />
-  </f7-app>
-</template>
-
 <script setup>
-import routes from './routes.js';
-
-const f7params = {
-  name: 'TaskFlow',
-  id: 'com.taskflow.app',
-  theme: 'auto',
-  routes,
-};
+import { onMounted, onUnmounted } from 'vue';
+import { useAuthStore } from './stores/auth.js';
+import AuthPage from './pages/AuthPage.vue';
+import SecureWorkspace from './pages/SecureWorkspace.vue';
+const auth = useAuthStore();
+const unauthorized = () => auth.expire();
+onMounted(async () => {
+  window.addEventListener('taskflow:unauthorized', unauthorized);
+  await auth.restoreSession();
+});
+onUnmounted(() => window.removeEventListener('taskflow:unauthorized', unauthorized));
 </script>
+<template>
+  <f7-app name="TaskFlow" theme="auto"><f7-view main><f7-page><f7-navbar title="TaskFlow" />
+    <f7-block v-if="!auth.initialized">Перевірка сесії...</f7-block>
+    <SecureWorkspace v-else-if="auth.isAuthenticated" :key="auth.user.id" />
+    <AuthPage v-else />
+  </f7-page></f7-view></f7-app>
+</template>
