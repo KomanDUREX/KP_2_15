@@ -3,6 +3,8 @@ import { onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from './stores/auth.js';
 import AuthPage from './pages/AuthPage.vue';
 import SecureWorkspace from './pages/SecureWorkspace.vue';
+import './css/task-components.css';
+import './css/task-list.css';
 const auth = useAuthStore();
 const unauthorized = () => auth.expire();
 onMounted(async () => {
@@ -12,7 +14,7 @@ onMounted(async () => {
 onUnmounted(() => window.removeEventListener('taskflow:unauthorized', unauthorized));
 </script>
 <template>
-  <f7-app name="TaskFlow" theme="auto"><f7-view main><f7-page><f7-navbar title="TaskFlow" />
+  <f7-app name="TaskFlow" theme="auto" dark><f7-view main><f7-page class="tf3-page"><f7-navbar title="TaskFlow" />
     <f7-block v-if="!auth.initialized">Перевірка сесії...</f7-block>
     <SecureWorkspace v-else-if="auth.isAuthenticated" :key="auth.user.id" />
     <AuthPage v-else />
