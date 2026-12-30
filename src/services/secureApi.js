@@ -34,7 +34,7 @@ async function apiRequest(path, options = {}) {
   const {
     method = 'GET',
     body,
-    authenticated = true,
+    authenticated = true, token: expectedToken,
   } = options;
 
   const headers = {
@@ -46,7 +46,8 @@ async function apiRequest(path, options = {}) {
   }
 
   if (authenticated) {
-    const token = getToken();
+    const token = expectedToken ?? getToken();
+    if (expectedToken && getToken() !== expectedToken) throw new ApiError('Сесію змінено.', 401);
 
     if (!token) {
       throw new ApiError('Необхідно увійти в систему.', 401);
@@ -82,7 +83,7 @@ async function apiRequest(path, options = {}) {
   }
 
   if (!response.ok) {
-    if (response.status === 401 && authenticated) {
+    if (response.status === 401 && authenticated && (!expectedToken || getToken() === expectedToken)) {
       clearToken();
       window.dispatchEvent(new Event('taskflow:unauthorized'));
     }
@@ -188,4 +189,8 @@ export function deleteTask(id) {
   return apiRequest(`/tasks/${id}`, {
     method: 'DELETE',
   });
+}
+
+export function api(path, method, body, token) {
+  return apiRequest(path, { method, body, token });
 }

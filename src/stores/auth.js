@@ -1,14 +1,14 @@
 import { defineStore } from 'pinia';
 import { register, login, logout, getCurrentUser, getToken, clearToken } from '../services/secureApi.js';
 export const useAuthStore = defineStore('auth', {
-  state: () => ({ user: null, loading: false, initialized: false, error: '', notice: '' }),
+  state: () => ({ user: null, loading: false, initialized: false, error: '', notice: '', retrySession: false }),
   getters: { isAuthenticated: state => Boolean(state.user) },
   actions: {
-    expire() { clearToken(); this.user = null; this.notice = 'Сесія завершилася. Увійдіть повторно.'; },
+    expire() { this.retrySession = false; clearToken(); this.user = null; this.notice = 'Сесія завершилася. Увійдіть повторно.'; },
     async restoreSession() {
       this.loading = true;
-      try { if (getToken()) this.user = await getCurrentUser(); }
-      catch (e) { if (e.status === 401) this.expire(); else this.error = 'Не вдалося перевірити сесію. Оновіть сторінку після відновлення мережі.'; }
+      try { this.error = ""; if (getToken()) this.user = await getCurrentUser(); this.retrySession = false; }
+      catch (e) { if (e.status === 401) this.expire(); else { this.user = null; this.retrySession = true; this.error = 'Не вдалося перевірити сесію. Повторіть після відновлення мережі.'; }; }
       finally { this.initialized = true; this.loading = false; }
     },
     async authenticate(mode, email, password) {

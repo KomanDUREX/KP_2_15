@@ -1,5 +1,11 @@
-# Vue 3 + Vite
+# TaskFlow — КП 2-15
+Продовження КП 2-14: Kanban, офлайн-черга IndexedDB та синхронізація статусу з D1. Початкові кольори, компоненти й список завдань попередніх КП збережено. Облікові записи та приватні дані не зберігаються в Git.
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+## Запуск
+- Встановити залежності: npm ci.
+- Зібрати клієнт: npm run build.
+- У сусідньому каталозі server встановити залежності, застосувати локальні міграції: npx wrangler d1 migrations apply DB --local.
+- Запустити Worker: npm run local. Відкрити http://127.0.0.1:8787.
+- Реліз: https://taskflow-novikov-2-15.novikov-vlad09743.workers.dev
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+API: https://github.com/KomanDUREX/KP_2_15_API

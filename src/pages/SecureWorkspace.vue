@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue';
 import TaskCard from '../components/TaskCard.vue';
+import KanbanPage from './KanbanPage.vue';
 import * as api from '../services/secureApi.js';
 import { useAuthStore } from '../stores/auth.js';
 const auth = useAuthStore();
@@ -100,6 +101,7 @@ onMounted(() => run(load));
         <div class="tf3-stat"><span class="tf3-stat-label">У роботі</span><strong>{{ inProgress }}</strong></div>
         <div class="tf3-stat"><span class="tf3-stat-label">Виконано</span><strong>{{ completed }}</strong></div>
       </section>
+      <KanbanPage :owner="auth.user.id" @confirmed="run(load)" />
       <section class="tf3-section">
         <div class="tf3-section-heading"><div><div class="tf3-eyebrow">PRIORITY TASKS</div><h2>Актуальні завдання</h2></div><button class="tf5-btn" @click="openTab('tasks')">Переглянути всі</button></div>
         <div v-if="active.length" class="tf3-task-grid"><TaskCard v-for="row in active" :key="row.id" :task="displayTask(row)" :project-title="projectName(row)" :show-management-actions="false" @status-change="changeTask(row.id, 'status', $event.status)" @priority-change="changeTask(row.id, 'priority', $event.priority)" /></div>
